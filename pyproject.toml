@@ -1,3 +1,75 @@
 [build-system]
-requires = ["setuptools", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "LexiLock"
+version = "2.0.0"
+description = "An encrypted, dict-like record store in a single file."
+readme = "readme.md"
+requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+    { name = "kakaiba™", email = "kakaiba+pypi@gmail.com" },
+]
+keywords = ["encryption", "passphrase", "datastore", "json", "aes-gcm", "scrypt"]
+dependencies = [
+    "cryptography>=51.0",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Security :: Cryptography",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/kakaiba-talaga/LexiLock"
+Source = "https://github.com/kakaiba-talaga/LexiLock"
+Issues = "https://github.com/kakaiba-talaga/LexiLock/issues"
+
+[dependency-groups]
+dev = ["pytest", "ruff", "mypy", "build", "twine"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lexilock"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/lexilock", "tests", "readme.md", "readme_github.md", "LICENSE", "pyproject.toml"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["tests/fixtures/v1/pydatastore_v106.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "TID", "RUF"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"pickle".msg = "pickle is only allowed in the 1.x migrator."
+
+[tool.ruff.lint.per-file-ignores]
+"src/lexilock/migrate.py" = ["TID251", "S301"]
+"tests/fixtures/v1/generate_v1_fixtures.py" = ["TID251", "S301"]
+"tests/**" = ["S101", "S106", "S603"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src/lexilock"]
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib", "-ra", "--strict-markers"]
+testpaths = ["tests"]
+xfail_strict = true
+filterwarnings = ["error"]
+markers = [
+    "real_kdf: runs the real default scrypt parameters (slow, about 128 MiB)",
+]
