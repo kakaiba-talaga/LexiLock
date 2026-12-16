@@ -48,12 +48,18 @@ line-length = 120
 target-version = "py312"
 src = ["src", "tests"]
 extend-exclude = ["tests/fixtures/v1/pydatastore_v106.py"]
+force-exclude = true
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "TID", "RUF"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "pickle".msg = "pickle is only allowed in the 1.x migrator."
+"_pickle".msg = "_pickle is only allowed in the 1.x migrator."
+"cPickle".msg = "cPickle is only allowed in the 1.x migrator."
+"shelve".msg = "shelve is only allowed in the 1.x migrator."
+"dill".msg = "dill is only allowed in the 1.x migrator."
+"cloudpickle".msg = "cloudpickle is only allowed in the 1.x migrator."
 
 [tool.ruff.lint.per-file-ignores]
 "src/lexilock/migrate.py" = ["TID251", "S301"]
