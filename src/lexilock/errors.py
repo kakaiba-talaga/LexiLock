@@ -36,7 +36,11 @@ class DecryptionError(DataStoreError):
 
 
 class EncryptionMismatchError(DataStoreError):
-    """Raised when a LexiLock file's encryption setting does not match how the store was opened."""
+    """Raised when a store's encryption setting does not fit what was asked of it.
+
+    This happens when a file's encryption does not match how the store was opened, and when a passphrase change is
+    requested on an unencrypted store, which has no passphrase to change.
+    """
 
 
 class FormatError(DataStoreError):
@@ -60,7 +64,7 @@ class ConflictError(DataStoreError):
 
 
 class ReadOnlyError(DataStoreError):
-    """Raised when code tries to change or save a LexiLock store that was opened read-only."""
+    """Raised when code tries to change, save or re-key (change the passphrase of) a store opened read-only."""
 
 
 class MigrationError(DataStoreError):

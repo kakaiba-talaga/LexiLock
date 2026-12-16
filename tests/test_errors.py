@@ -25,3 +25,32 @@ HIERARCHY: list[tuple[type[BaseException], type[BaseException]]] = [
 def test_error_derives_from_base(error_class: type[BaseException], base: type[BaseException]) -> None:
     """Each LexiLock exception must derive from the base the public contract promises."""
     assert issubclass(error_class, base)
+
+
+def test_only_two_errors_mix_in_a_builtin_exception() -> None:
+    """Only PassphraseError (ValueError) and UnsupportedValueError (TypeError) may derive from a built-in mixin."""
+    mixins: dict[str, set[type[BaseException]]] = {}
+
+    for name in errors.__all__:
+        error_class: type[BaseException] = getattr(errors, name)
+        extra: set[type[BaseException]] = {
+            base
+            for base in error_class.__mro__
+            if base.__module__ == "builtins" and base not in (Exception, BaseException, object)
+        }
+
+        if extra:
+            mixins[name] = extra
+
+    assert mixins == {"PassphraseError": {ValueError}, "UnsupportedValueError": {TypeError}}
+
+
+def test_errors_all_lists_every_exception_class_in_the_module() -> None:
+    """``errors.__all__`` must name exactly the exception classes the module defines."""
+    defined: set[str] = {
+        name
+        for name, value in vars(errors).items()
+        if isinstance(value, type) and issubclass(value, BaseException) and value.__module__ == errors.__name__
+    }
+
+    assert set(errors.__all__) == defined
