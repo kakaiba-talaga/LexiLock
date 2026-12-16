@@ -10,11 +10,12 @@ paths (long ones are shortened, and the whole path is capped in length), so only
 the messages, not keys.
 """
 
+import json
 import math
 from collections.abc import Iterable
 from typing import Any
 
-from lexilock.errors import UnsupportedValueError
+from lexilock.errors import FormatError, UnsupportedValueError
 
 # Integers at or above this magnitude have more than 4,300 decimal digits, which is Python's default limit for
 # converting an int to text. Such a value would make ``json.dumps`` fail at save time, so it is refused up front.
@@ -43,6 +44,11 @@ _ELLIPSIS: str = "..."
 _HEIGHT_BASE: int = 256
 
 _ROOT_PATH: str = "the top level"
+
+# The one key the payload object may have at its top level; its value maps record names to values.
+_RECORDS_KEY: str = "records"
+_PRETTY_INDENT: int = 2
+_COMPACT_SEPARATORS: tuple[str, str] = (",", ":")
 
 
 def validate_name(name: Any) -> None:
@@ -108,6 +114,112 @@ def deep_copy(value: Any) -> Any:
         return [deep_copy(item) for item in value]
 
     return value
+
+
+def serialize_payload(records: dict[str, Any], *, pretty: bool) -> bytes:
+    """Turn validated records into the bytes that are encrypted (or written as they are when the store is plain).
+
+    The payload is a JSON object with the single key ``records``. Text is written as UTF-8 rather than ``\\u``
+    escapes, and ``NaN`` and the infinities are refused outright, although validated records cannot hold them.
+
+    Args:
+        records: The record names mapped to values that have already passed ``validate_name`` and ``validate_value``.
+        pretty: ``True`` for readable output (two-space indent, sorted keys, trailing newline), ``False`` for the
+            smallest output (no whitespace between tokens).
+
+    Returns:
+        The UTF-8 encoded payload.
+    """
+    payload = {_RECORDS_KEY: records}
+
+    if pretty:
+        text = json.dumps(payload, indent=_PRETTY_INDENT, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
+    else:
+        text = json.dumps(payload, separators=_COMPACT_SEPARATORS, ensure_ascii=False, allow_nan=False)
+
+    return text.encode("utf-8")
+
+
+def parse_payload(data: bytes) -> dict[str, Any]:
+    """Parse payload bytes read from a file into records, treating every byte as untrusted.
+
+    The bytes are decoded strictly as UTF-8 (a byte order mark is refused and UTF-16/32 is never auto-detected).
+    Duplicate keys at any depth, ``NaN`` and the infinities are refused while parsing. Afterwards each record name and
+    value must satisfy the same rules as one set through the API (including the nesting depth limit and the node cap),
+    so a crafted file cannot hold anything the API would have refused. Text nested deep enough to exhaust the parser's
+    recursion limit is refused before the depth check could run on it.
+
+    Args:
+        data: The payload bytes: a JSON object whose only key is ``records``, an object of record name to value.
+
+    Returns:
+        The records as a fresh ``dict`` of record name to value.
+
+    Raises:
+        FormatError: If the bytes are not a valid payload for any of the reasons above. The message never contains any
+            of the file's content, and the underlying parser error is not chained.
+    """
+    try:
+        payload = json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_constant,
+        )
+    except (ValueError, RecursionError):
+        # ValueError covers bad JSON, duplicate keys, constants, over-long ints and invalid UTF-8
+        # (UnicodeDecodeError is a subclass). The caught error is dropped because its message can quote file text.
+        raise FormatError("The payload is not valid or is nested too deeply.") from None
+
+    if type(payload) is not dict or set(payload) != {_RECORDS_KEY}:
+        raise FormatError(f"The payload must be an object whose only key is {_RECORDS_KEY!r}.")
+
+    records = payload[_RECORDS_KEY]
+
+    if type(records) is not dict:
+        raise FormatError(f"The {_RECORDS_KEY!r} entry of the payload must be an object.")
+
+    for name, value in records.items():
+        try:
+            validate_name(name)
+            validate_value(value)
+        except UnsupportedValueError:
+            # The same rules as the API, reported as a problem with the file. The rule's own message is dropped
+            # because its path can quote a key taken from the file.
+            raise FormatError("A record in the payload breaks the rules for stored names or values.") from None
+
+    return records
+
+
+def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Build a JSON object from its key/value pairs, refusing a repeated key.
+
+    Args:
+        pairs: The pairs in file order.
+
+    Returns:
+        The object as a ``dict``.
+
+    Raises:
+        ValueError: If a key appears more than once. The key is not named.
+    """
+    result = dict(pairs)
+
+    if len(result) != len(pairs):
+        raise ValueError("duplicate key")
+
+    return result
+
+
+def _reject_constant(_: str) -> Any:
+    """Refuse ``NaN``, ``Infinity`` and ``-Infinity``, which are not valid JSON.
+
+    Args:
+        _: The constant's text, deliberately unused.
+
+    Raises:
+        ValueError: Always.
+    """
+    raise ValueError("non-finite constant")
 
 
 def _is_encodable(text: str) -> bool:
