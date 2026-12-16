@@ -1,4 +1,50 @@
-__pycache__
-.vscode
-build
-dist
+# Exclude any directories and files that starts with a dot.
+**/.*
+
+**/build/
+**/config/
+**/dist/
+**/__pycache__
+**/_temp*
+**/_tmp*
+
+# Certificate files.
+**/*.cer
+**/*.crt
+**/*.csr
+**/*.key
+**/*.p12
+**/*.pem
+**/*.pfx
+**/*.ppk
+**/*.pub
+**/id_rsa
+**/private_key
+
+# Archives
+**/*.7z
+**/*.zip
+**/*.tar.gz
+
+# PGP / GPG
+**/github*.pgp
+
+# Documents are not necessary to be committed.
+docs/
+
+# Tests and Diagnostics
+**/_diag_*
+**/_temp*
+**/_tmp_*
+
+# Exclude any files that ends with -backup.
+**/*-backup
+**/*-old
+
+# Exceptions
+!.gitattributes
+!.gitignore
+!.markdownlint.json
+!.github/
+
+SCRATCH.txt
