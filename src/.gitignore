@@ -1,4 +1,4 @@
 *
 !*.py
-!VERSION
-!pyDataStore
+!py.typed
+!lexilock
