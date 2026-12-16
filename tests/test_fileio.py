@@ -79,9 +79,7 @@ def test_atomic_write_replaces_an_existing_file(tmp_path: Path) -> None:
     assert _leftover_temp_files(tmp_path) == []
 
 
-def test_atomic_write_failure_keeps_original_and_removes_temp(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_atomic_write_failure_keeps_original_and_removes_temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     target = tmp_path / "existing.store"
     target.write_bytes(ORIGINAL_BYTES)
 
@@ -99,9 +97,7 @@ def test_atomic_write_failure_keeps_original_and_removes_temp(
 
 
 @windows_only
-def test_windows_retry_succeeds_after_two_permission_errors(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_windows_retry_succeeds_after_two_permission_errors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     target = tmp_path / "existing.store"
     target.write_bytes(ORIGINAL_BYTES)
     real_replace = _real_replace()
@@ -217,9 +213,7 @@ def test_missing_parent_directory_raises_and_leaves_nothing(tmp_path: Path) -> N
     assert list(tmp_path.iterdir()) == []
 
 
-def test_failure_while_writing_keeps_original_and_removes_temp(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_failure_while_writing_keeps_original_and_removes_temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     target = tmp_path / "existing.store"
     target.write_bytes(ORIGINAL_BYTES)
 
