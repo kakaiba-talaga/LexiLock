@@ -15,6 +15,7 @@ from typing import Any, NamedTuple, Self
 from lexilock import _container, _crypto, _fileio, _values
 from lexilock._container import _CIPHER_AES, _CIPHER_NONE
 from lexilock.errors import (
+    ConflictError,
     DataStoreError,
     DecryptionError,
     EncryptionMismatchError,
@@ -289,12 +290,19 @@ class DataStore(MutableMapping[str, Any]):
         after the write succeeds does the pending material become the file-side material. A failed save leaves
         every in-memory state as it was.
 
+        Before anything is written, the file on disk is compared with the one this store last loaded or wrote, so
+        another writer's changes are never overwritten by accident. The no-op for a clean store comes first, so a
+        clean store never reports a conflict. The check narrows but does not close the window between comparing and
+        replacing the file, so writers in separate processes still need external locking.
+
         Args:
-            force: Accepted so the signature is final; it has no effect yet.
+            force: Skip the conflict check and overwrite whatever is on disk.
 
         Raises:
             ReadOnlyError: If the store is read-only.
             DataStoreError: If the store is closed.
+            ConflictError: If the file changed, appeared or disappeared since it was loaded or last saved, and
+                ``force`` is not set. Nothing is written and the store is left as it was.
             OSError: If writing fails (for example ``FileNotFoundError`` for a missing directory).
         """
         self._check_writable()
@@ -302,6 +310,12 @@ class DataStore(MutableMapping[str, Any]):
         # A store that was never written has no fingerprint, and still has to produce its file when saved empty.
         if not self._dirty and self._fingerprint is not None:
             return
+
+        if not force and self._current_fingerprint() != self._fingerprint:
+            raise ConflictError(
+                "the file changed on disk since it was loaded or last saved; call reload() to discard "
+                "your changes and read it again, or save(force=True) to overwrite it"
+            )
 
         material = self._pending or self._file_side
 
@@ -327,6 +341,7 @@ class DataStore(MutableMapping[str, Any]):
 
         _fileio.atomic_write(self._path, contents)
 
+        # The recorded fingerprint must stay the hash of exactly the bytes written, so the next comparison matches.
         self._fingerprint = _fileio.fingerprint(contents)
         self._file_side = material
         self._pending = None
@@ -409,6 +424,17 @@ class DataStore(MutableMapping[str, Any]):
             self.close()
         else:
             self._release()
+
+    def _current_fingerprint(self) -> str | None:
+        """Fingerprint the file as it is on disk right now.
+
+        Returns:
+            The fingerprint of the file's bytes, or ``None`` if the file does not exist.
+        """
+        try:
+            return _fileio.fingerprint(_fileio.read_all(self._path))
+        except FileNotFoundError:
+            return None
 
     def _check_open(self) -> None:
         """Refuse any use of a closed store.

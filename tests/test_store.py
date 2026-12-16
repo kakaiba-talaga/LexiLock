@@ -952,7 +952,6 @@ def test_lifecycle_change_passphrase_then_reload(store_path: Path) -> None:
         DataStore(store_path, passphrase=NEW_PASSPHRASE)
 
 
-@pytest.mark.xfail(strict=True, reason="needs conflict detection on save, which is added separately")
 def test_lifecycle_change_passphrase_conflict_reload_save(store_path: Path) -> None:
     make_encrypted(store_path)
     first = DataStore(store_path, passphrase=PASSPHRASE)
@@ -974,6 +973,149 @@ def test_lifecycle_change_passphrase_conflict_reload_save(store_path: Path) -> N
     final = DataStore(store_path, passphrase=PASSPHRASE)
 
     assert dict(final) == {"a": 1, "from_second": 2, "from_first": 1}
+
+
+def test_conflict_refused_save_changes_nothing(store_path: Path) -> None:
+    make_encrypted(store_path)
+    first = DataStore(store_path, passphrase=PASSPHRASE)
+    first.change_passphrase(NEW_PASSPHRASE)
+    first["mine"] = 1
+    second = DataStore(store_path, passphrase=PASSPHRASE)
+    second["theirs"] = 2
+    second.save()
+    bytes_before = store_path.read_bytes()
+
+    with pytest.raises(ConflictError) as raised:
+        first.save()
+
+    assert store_path.read_bytes() == bytes_before
+    assert first.dirty is True
+    assert first["mine"] == 1
+    assert "reload()" in str(raised.value)
+    assert "force=True" in str(raised.value)
+    assert PASSPHRASE not in str(raised.value)
+
+    # The pending key material survived the refusal, so a forced save applies the new passphrase.
+    first.save(force=True)
+
+    assert DataStore(store_path, passphrase=NEW_PASSPHRASE)["mine"] == 1
+
+
+def test_conflict_never_saved_store_saves_while_file_is_absent(store_path: Path) -> None:
+    store = DataStore(store_path, passphrase=PASSPHRASE, create=True)
+    store["a"] = 1
+
+    store.save()
+
+    assert DataStore(store_path, passphrase=PASSPHRASE)["a"] == 1
+
+
+def test_conflict_never_saved_store_conflicts_with_file_created_by_another(store_path: Path) -> None:
+    store = DataStore(store_path, unencrypted=True, create=True)
+    store["mine"] = 1
+    other = DataStore(store_path, unencrypted=True, create=True)
+    other["theirs"] = 2
+    other.save()
+
+    with pytest.raises(ConflictError):
+        store.save()
+
+    assert dict(DataStore(store_path, unencrypted=True)) == {"theirs": 2}
+
+
+def test_conflict_clean_never_saved_store_conflicts_with_file_created_by_another(store_path: Path) -> None:
+    store = DataStore(store_path, unencrypted=True, create=True)
+    other = DataStore(store_path, unencrypted=True, create=True)
+    other["theirs"] = 2
+    other.save()
+
+    with pytest.raises(ConflictError):
+        store.save()
+
+
+def test_conflict_clean_store_save_is_a_no_op_even_if_file_changed(store_path: Path) -> None:
+    make_plain(store_path)
+    first = DataStore(store_path, unencrypted=True)
+    second = DataStore(store_path, unencrypted=True)
+    second["theirs"] = 2
+    second.save()
+    bytes_before = store_path.read_bytes()
+
+    first.save()
+
+    assert store_path.read_bytes() == bytes_before
+
+
+def test_conflict_raised_through_close_keeps_store_open(store_path: Path) -> None:
+    make_plain(store_path)
+    first = DataStore(store_path, unencrypted=True)
+    first["mine"] = 1
+    second = DataStore(store_path, unencrypted=True)
+    second["theirs"] = 2
+    second.save()
+
+    with pytest.raises(ConflictError):
+        first.close()
+
+    assert first.dirty is True
+    assert first["mine"] == 1
+
+    first.save(force=True)
+    first.close()
+
+    assert dict(DataStore(store_path, unencrypted=True)) == {"a": 1, "mine": 1}
+
+
+def test_conflict_raised_through_with_block_keeps_store_open(store_path: Path) -> None:
+    make_plain(store_path)
+    first = DataStore(store_path, unencrypted=True)
+    second = DataStore(store_path, unencrypted=True)
+    second["theirs"] = 2
+    second.save()
+
+    with pytest.raises(ConflictError):
+        with first:
+            first["mine"] = 1
+
+    assert first.dirty is True
+    assert first["mine"] == 1
+
+
+def test_conflict_successful_save_updates_the_recorded_fingerprint(store_path: Path) -> None:
+    make_plain(store_path)
+    store = DataStore(store_path, unencrypted=True)
+    store["b"] = 2
+
+    store.save()
+
+    store["c"] = 3
+    store.save()
+
+    assert dict(DataStore(store_path, unencrypted=True)) == {"a": 1, "b": 2, "c": 3}
+
+
+def test_conflict_detected_when_size_and_mtime_are_unchanged(store_path: Path) -> None:
+    make_plain(store_path)
+    store = DataStore(store_path, unencrypted=True)
+    original = store_path.read_bytes()
+    original_stat = store_path.stat()
+
+    # Same length, different content, and the original timestamps put back: only a content hash can tell.
+    replaced = original.replace(b'"a": 1', b'"a": 2')
+    assert replaced != original
+    assert len(replaced) == len(original)
+    store_path.write_bytes(replaced)
+    os.utime(store_path, ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns))
+    replaced_stat = store_path.stat()
+    assert replaced_stat.st_size == original_stat.st_size
+    assert replaced_stat.st_mtime_ns == original_stat.st_mtime_ns
+
+    store["b"] = 2
+
+    with pytest.raises(ConflictError):
+        store.save()
+
+    assert store_path.read_bytes() == replaced
 
 
 @pytest.mark.parametrize("encrypted", [True, False], ids=["encrypted", "plain"])
