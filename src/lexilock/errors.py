@@ -23,7 +23,7 @@ __all__ = [
 class DataStoreError(Exception):
     """Base class for every error that LexiLock raises deliberately.
 
-    It is never raised directly. Catch it to handle any LexiLock failure in one place.
+    It is also raised directly when a closed store is used. Catch it to handle any LexiLock failure in one place.
     """
 
 
