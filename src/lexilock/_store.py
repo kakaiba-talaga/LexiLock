@@ -524,7 +524,7 @@ class DataStore(MutableMapping[str, Any]):
             _crypto.check_kdf_params(kdf)
             material = _KeyMaterial(key=_crypto.derive_key(passphrase, kdf), kdf=kdf)
 
-        nonce = base64.b64decode(parsed.header["nonce"])
+        nonce = base64.b64decode(parsed.header["nonce"], validate=True)
         # The raw prefix as read from disk is the associated data; it is never rebuilt from the parsed header.
         plaintext = _crypto.decrypt(material.key, nonce, parsed.prefix, parsed.payload)
 
