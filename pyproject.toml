@@ -42,6 +42,7 @@ packages = ["src/lexilock"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src/lexilock", "tests", "readme.md", "readme_github.md", "LICENSE", "pyproject.toml"]
+exclude = ["tests/*.store"]
 
 [tool.ruff]
 line-length = 120
