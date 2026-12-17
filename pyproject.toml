@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "LexiLock"
-version = "2.0.0"
+version = "2.0.0rc1"
 description = "An encrypted, dict-like record store in a single file."
 readme = "readme.md"
 requires-python = ">=3.12"
