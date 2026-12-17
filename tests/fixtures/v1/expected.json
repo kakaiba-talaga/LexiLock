@@ -1,0 +1,371 @@
+{
+  "key": "lexilock-v1-fixture-key",
+  "fixtures": {
+    "aes_p5": {
+      "file": "aes_p5.store",
+      "mode": "aes",
+      "protocol": 5,
+      "key": "lexilock-v1-fixture-key",
+      "records": [
+        {
+          "object": "lengths",
+          "fields": {
+            "len_0": {
+              "input": "",
+              "recoverable": ""
+            },
+            "len_3": {
+              "input": "abc",
+              "recoverable": "abc"
+            },
+            "len_4": {
+              "input": "abcd",
+              "recoverable": "abcd"
+            },
+            "len_5": {
+              "input": "abcde",
+              "recoverable": "abcde"
+            },
+            "len_6": {
+              "input": "abcdef",
+              "recoverable": "abcdef"
+            },
+            "len_7": {
+              "input": "abcdefg",
+              "recoverable": "abcdefg"
+            },
+            "len_10": {
+              "input": "abcdefghij",
+              "recoverable": "abcdefghij"
+            },
+            "len_16": {
+              "input": "abcdefghijklmnop",
+              "recoverable": "abcdefghijklmnop"
+            },
+            "len_18": {
+              "input": "abcdefghijklmnopqr",
+              "recoverable": "abcdefghijklmnopqr"
+            },
+            "len_32": {
+              "input": "abcdefghijklmnopqrstuvwxyzABCDEF",
+              "recoverable": "abcdefghijklmnopqrstuvwxyzABCDEF"
+            },
+            "unicode": {
+              "input": "pässwörd-ключ",
+              "recoverable": "pässwörd-ключ"
+            },
+            "spaces": {
+              "input": "  padded  ",
+              "recoverable": "padded  "
+            }
+          }
+        }
+      ]
+    },
+    "aes_p4": {
+      "file": "aes_p4.store",
+      "mode": "aes",
+      "protocol": 4,
+      "key": "lexilock-v1-fixture-key",
+      "records": [
+        {
+          "object": "lengths",
+          "fields": {
+            "len_0": {
+              "input": "",
+              "recoverable": ""
+            },
+            "len_3": {
+              "input": "abc",
+              "recoverable": "abc"
+            },
+            "len_4": {
+              "input": "abcd",
+              "recoverable": "abcd"
+            },
+            "len_5": {
+              "input": "abcde",
+              "recoverable": "abcde"
+            },
+            "len_6": {
+              "input": "abcdef",
+              "recoverable": "abcdef"
+            },
+            "len_7": {
+              "input": "abcdefg",
+              "recoverable": "abcdefg"
+            },
+            "len_10": {
+              "input": "abcdefghij",
+              "recoverable": "abcdefghij"
+            },
+            "len_16": {
+              "input": "abcdefghijklmnop",
+              "recoverable": "abcdefghijklmnop"
+            },
+            "len_18": {
+              "input": "abcdefghijklmnopqr",
+              "recoverable": "abcdefghijklmnopqr"
+            },
+            "len_32": {
+              "input": "abcdefghijklmnopqrstuvwxyzABCDEF",
+              "recoverable": "abcdefghijklmnopqrstuvwxyzABCDEF"
+            },
+            "unicode": {
+              "input": "pässwörd-ключ",
+              "recoverable": "pässwörd-ключ"
+            },
+            "spaces": {
+              "input": "  padded  ",
+              "recoverable": "padded  "
+            }
+          }
+        }
+      ]
+    },
+    "base64_p5": {
+      "file": "base64_p5.store",
+      "mode": "base64",
+      "protocol": 5,
+      "key": null,
+      "records": [
+        {
+          "object": "lengths",
+          "fields": {
+            "len_0": {
+              "input": "",
+              "recoverable": ""
+            },
+            "len_3": {
+              "input": "abc",
+              "recoverable": "abc"
+            },
+            "len_4": {
+              "input": "abcd",
+              "recoverable": "abcd"
+            },
+            "len_5": {
+              "input": "abcde",
+              "recoverable": "abcde"
+            },
+            "len_6": {
+              "input": "abcdef",
+              "recoverable": "abcdef"
+            },
+            "len_7": {
+              "input": "abcdefg",
+              "recoverable": "abcdefg"
+            },
+            "len_10": {
+              "input": "abcdefghij",
+              "recoverable": "abcdefghij"
+            },
+            "len_16": {
+              "input": "abcdefghijklmnop",
+              "recoverable": "abcdefghijklmnop"
+            },
+            "len_18": {
+              "input": "abcdefghijklmnopqr",
+              "recoverable": "abcdefghijklmnopqr"
+            },
+            "len_32": {
+              "input": "abcdefghijklmnopqrstuvwxyzABCDEF",
+              "recoverable": "abcdefghijklmnopqrstuvwxyzABCDEF"
+            },
+            "unicode": {
+              "input": "pässwörd-ключ",
+              "recoverable": "pässwörd-ключ"
+            },
+            "spaces": {
+              "input": "  padded  ",
+              "recoverable": "padded"
+            }
+          }
+        }
+      ]
+    },
+    "base64_p4": {
+      "file": "base64_p4.store",
+      "mode": "base64",
+      "protocol": 4,
+      "key": null,
+      "records": [
+        {
+          "object": "lengths",
+          "fields": {
+            "len_0": {
+              "input": "",
+              "recoverable": ""
+            },
+            "len_3": {
+              "input": "abc",
+              "recoverable": "abc"
+            },
+            "len_4": {
+              "input": "abcd",
+              "recoverable": "abcd"
+            },
+            "len_5": {
+              "input": "abcde",
+              "recoverable": "abcde"
+            },
+            "len_6": {
+              "input": "abcdef",
+              "recoverable": "abcdef"
+            },
+            "len_7": {
+              "input": "abcdefg",
+              "recoverable": "abcdefg"
+            },
+            "len_10": {
+              "input": "abcdefghij",
+              "recoverable": "abcdefghij"
+            },
+            "len_16": {
+              "input": "abcdefghijklmnop",
+              "recoverable": "abcdefghijklmnop"
+            },
+            "len_18": {
+              "input": "abcdefghijklmnopqr",
+              "recoverable": "abcdefghijklmnopqr"
+            },
+            "len_32": {
+              "input": "abcdefghijklmnopqrstuvwxyzABCDEF",
+              "recoverable": "abcdefghijklmnopqrstuvwxyzABCDEF"
+            },
+            "unicode": {
+              "input": "pässwörd-ключ",
+              "recoverable": "pässwörd-ключ"
+            },
+            "spaces": {
+              "input": "  padded  ",
+              "recoverable": "padded"
+            }
+          }
+        }
+      ]
+    },
+    "duplicate_names": {
+      "file": "duplicate_names.store",
+      "mode": "base64",
+      "protocol": 5,
+      "key": null,
+      "records": [
+        {
+          "object": "dup",
+          "fields": {
+            "value": {
+              "input": "first record",
+              "recoverable": "first record"
+            }
+          }
+        },
+        {
+          "object": "dup",
+          "fields": {
+            "value": {
+              "input": "second record",
+              "recoverable": "second record"
+            }
+          }
+        }
+      ]
+    },
+    "extra_keys": {
+      "file": "extra_keys.store",
+      "mode": "base64",
+      "protocol": 5,
+      "key": null,
+      "records": [
+        {
+          "object": "extra",
+          "fields": {
+            "value": {
+              "input": "has a meta key",
+              "recoverable": "has a meta key"
+            }
+          }
+        }
+      ]
+    },
+    "empty": {
+      "file": "empty.store",
+      "mode": null,
+      "protocol": null,
+      "key": null,
+      "records": [],
+      "note": "zero bytes, written by destroy()"
+    },
+    "base64_non_utf8": {
+      "file": "base64_non_utf8.store",
+      "mode": "base64",
+      "protocol": 5,
+      "key": null,
+      "records": [
+        {
+          "object": "binary",
+          "fields": {
+            "blob": {
+              "input": null,
+              "input_bytes_hex": "fffe",
+              "recoverable": null
+            }
+          }
+        }
+      ],
+      "note": "the field was written from bytes that are not valid UTF-8"
+    },
+    "hostile": {
+      "file": "hostile.store",
+      "mode": null,
+      "protocol": null,
+      "key": null,
+      "records": [],
+      "note": "hand-built pickle: GLOBAL builtins ValueError, REDUCE with 'lexilock-canary'"
+    },
+    "aes_short": {
+      "file": "aes_short.store",
+      "mode": "aes",
+      "protocol": 5,
+      "key": "lexilock-v1-fixture-key",
+      "records": [
+        {
+          "object": "short",
+          "fields": {
+            "a": {
+              "input": "a",
+              "recoverable": "a"
+            },
+            "bc": {
+              "input": "bc",
+              "recoverable": "bc"
+            },
+            "def": {
+              "input": "def",
+              "recoverable": "def"
+            }
+          }
+        }
+      ]
+    },
+    "non_str_key": {
+      "file": "non_str_key.store",
+      "mode": "base64",
+      "protocol": 5,
+      "key": null,
+      "records": [
+        {
+          "object": "intkey",
+          "fields": {
+            "1": {
+              "key_type": "int",
+              "input": "integer keyed value",
+              "recoverable": "integer keyed value"
+            }
+          }
+        }
+      ],
+      "note": "the data dict has the int key 1"
+    }
+  }
+}

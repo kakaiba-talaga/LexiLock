@@ -1,0 +1,109 @@
+name: Publish
+
+on:
+  push:
+    branches:
+      - "release/**"
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+      - name: Read the version from pyproject.toml
+        id: meta
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import tomllib
+
+          with open("pyproject.toml", "rb") as handle:
+              version = tomllib.load(handle)["project"]["version"]
+
+          prerelease = "true" if re.fullmatch(r"\d+\.\d+\.\d+rc\d+", version) else "false"
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"version={version}\n")
+              output.write(f"prerelease={prerelease}\n")
+          PY
+      # A published GitHub release goes to PyPI, so it must be a final version whose tag
+      # (with the leading "v" removed) matches the version that was just built.
+      - name: Check the release tag against the version
+        if: github.event_name == 'release'
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$PRERELEASE" != "false" ]; then
+            echo "Version $VERSION is a release candidate and cannot be published to PyPI." >&2
+            exit 1
+          fi
+
+          if [ "${REF_NAME#v}" != "$VERSION" ]; then
+            echo "Tag $REF_NAME does not match pyproject.toml version $VERSION." >&2
+            exit 1
+          fi
+
+  # Only release candidates go to TestPyPI. A final version is uploaded to PyPI by the
+  # pypi job below, and a pushed release branch holding a final version uploads nothing.
+  # Re-uploads of existing files are deliberately not skipped: a file that was already
+  # uploaded must fail the run loudly instead of silently leaving the earlier, possibly
+  # different, file in place.
+  testpypi:
+    needs: build
+    if: github.event_name == 'push' && needs.build.outputs.prerelease == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/lexilock
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  # PyPI versions are immutable, so existing files are not skipped here either.
+  pypi:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/lexilock
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
