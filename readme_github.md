@@ -522,8 +522,8 @@ The flow follows _git-flow_: `develop` carries ongoing work, a `release/X.Y.Z` b
 2. Each push to a `release/**` branch builds the package, runs `twine check --strict`, and, when the version is a release candidate, uploads it to **TestPyPI only**. The upload waits for your approval in the `testpypi` environment. Try the pre-release from TestPyPI.
 3. A fix during the release goes on the same branch with the version bumped to `X.Y.Zrc2`, then `rc3`, and so on. TestPyPI refuses a file name it already has, and the workflow does not skip existing files, so pushing again without a bump **fails on purpose** instead of leaving the earlier file in place.
 4. The last commit on the release branch sets the version to `X.Y.Z`. A push with a final version uploads nothing.
-5. Finish the release the git-flow way: merge into `main`, tag it `vX.Y.Z`, and merge back into `develop`. Then publish a GitHub release for the tag.
-6. The published release runs the `pypi` job, which uploads to **PyPI only**, after approval in the `pypi` environment. The workflow refuses a release candidate, and refuses a tag that does not match the version in `pyproject.toml` (the tag without its leading `v`).
+5. Finish the release the git-flow way: merge into `main`, tag it `vX.Y.Z`, and merge back into `develop`. Then push the tag.
+6. The pushed tag runs the `pypi` job, which uploads to **PyPI only**, after approval in the `pypi` environment. The workflow refuses a release candidate, and refuses a tag that does not match the version in `pyproject.toml` (the tag without its leading `v`). Once the upload succeeds, the workflow creates the GitHub release `vX.Y.Z.YYYYMMDD` (the date is UTC), marks it as **Latest**, generates its release notes, and attaches the _wheel_ and the source distribution. You can edit the notes on GitHub afterwards.
 
 **NOTE:**
 

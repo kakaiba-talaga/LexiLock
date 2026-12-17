@@ -4,8 +4,8 @@ on:
   push:
     branches:
       - "release/**"
-  release:
-    types: [published]
+    tags:
+      - "v*"
 
 permissions:
   contents: read
@@ -49,10 +49,10 @@ jobs:
               output.write(f"version={version}\n")
               output.write(f"prerelease={prerelease}\n")
           PY
-      # A published GitHub release goes to PyPI, so it must be a final version whose tag
+      # A pushed "v*" tag goes to PyPI, so it must be a final version whose tag
       # (with the leading "v" removed) matches the version that was just built.
       - name: Check the release tag against the version
-        if: github.event_name == 'release'
+        if: github.ref_type == 'tag'
         env:
           VERSION: ${{ steps.meta.outputs.version }}
           PRERELEASE: ${{ steps.meta.outputs.prerelease }}
@@ -69,13 +69,14 @@ jobs:
           fi
 
   # Only release candidates go to TestPyPI. A final version is uploaded to PyPI by the
-  # pypi job below, and a pushed release branch holding a final version uploads nothing.
+  # pypi job below when its tag is pushed, and a pushed release branch holding a final
+  # version uploads nothing.
   # Re-uploads of existing files are deliberately not skipped: a file that was already
   # uploaded must fail the run loudly instead of silently leaving the earlier, possibly
   # different, file in place.
   testpypi:
     needs: build
-    if: github.event_name == 'push' && needs.build.outputs.prerelease == 'true'
+    if: github.ref_type == 'branch' && needs.build.outputs.prerelease == 'true'
     runs-on: ubuntu-latest
     environment:
       name: testpypi
@@ -94,7 +95,7 @@ jobs:
   # PyPI versions are immutable, so existing files are not skipped here either.
   pypi:
     needs: build
-    if: github.event_name == 'release'
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -107,3 +108,25 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  # This runs only after the PyPI upload succeeds, so a GitHub release never announces a
+  # version that PyPI does not have. The title date is UTC, and --verify-tag makes gh
+  # refuse to create a tag, so the release can only attach to the tag that was pushed.
+  github-release:
+    needs: [build, pypi]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/* --verify-tag --title "$TAG.$(date -u +%Y%m%d)" --generate-notes --latest
