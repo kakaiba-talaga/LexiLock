@@ -1,0 +1,238 @@
+{
+  "aes_p5": [
+    {
+      "object": "lengths",
+      "fields": {
+        "len_0": {
+          "exception": "TypeError"
+        },
+        "len_3": {
+          "value": ""
+        },
+        "len_4": {
+          "value": ""
+        },
+        "len_5": {
+          "value": ""
+        },
+        "len_6": {
+          "value": ""
+        },
+        "len_7": {
+          "value": ""
+        },
+        "len_10": {
+          "value": "abcdefghij"
+        },
+        "len_16": {
+          "value": ""
+        },
+        "len_18": {
+          "value": "abcdefghijklmnopqr"
+        },
+        "len_32": {
+          "value": ""
+        },
+        "unicode": {
+          "value": "pässwörd-ключ"
+        },
+        "spaces": {
+          "value": "padded  "
+        }
+      }
+    }
+  ],
+  "aes_p4": [
+    {
+      "object": "lengths",
+      "fields": {
+        "len_0": {
+          "exception": "TypeError"
+        },
+        "len_3": {
+          "value": ""
+        },
+        "len_4": {
+          "value": ""
+        },
+        "len_5": {
+          "value": ""
+        },
+        "len_6": {
+          "value": ""
+        },
+        "len_7": {
+          "value": ""
+        },
+        "len_10": {
+          "value": "abcdefghij"
+        },
+        "len_16": {
+          "value": ""
+        },
+        "len_18": {
+          "value": "abcdefghijklmnopqr"
+        },
+        "len_32": {
+          "value": ""
+        },
+        "unicode": {
+          "value": "pässwörd-ключ"
+        },
+        "spaces": {
+          "value": "padded  "
+        }
+      }
+    }
+  ],
+  "base64_p5": [
+    {
+      "object": "lengths",
+      "fields": {
+        "len_0": {
+          "value": ""
+        },
+        "len_3": {
+          "value": "abc"
+        },
+        "len_4": {
+          "value": "abcd"
+        },
+        "len_5": {
+          "value": "abcde"
+        },
+        "len_6": {
+          "value": "abcdef"
+        },
+        "len_7": {
+          "value": "abcdefg"
+        },
+        "len_10": {
+          "value": "abcdefghij"
+        },
+        "len_16": {
+          "value": "abcdefghijklmnop"
+        },
+        "len_18": {
+          "value": "abcdefghijklmnopqr"
+        },
+        "len_32": {
+          "value": "abcdefghijklmnopqrstuvwxyzABCDEF"
+        },
+        "unicode": {
+          "value": "pässwörd-ключ"
+        },
+        "spaces": {
+          "value": "padded"
+        }
+      }
+    }
+  ],
+  "base64_p4": [
+    {
+      "object": "lengths",
+      "fields": {
+        "len_0": {
+          "value": ""
+        },
+        "len_3": {
+          "value": "abc"
+        },
+        "len_4": {
+          "value": "abcd"
+        },
+        "len_5": {
+          "value": "abcde"
+        },
+        "len_6": {
+          "value": "abcdef"
+        },
+        "len_7": {
+          "value": "abcdefg"
+        },
+        "len_10": {
+          "value": "abcdefghij"
+        },
+        "len_16": {
+          "value": "abcdefghijklmnop"
+        },
+        "len_18": {
+          "value": "abcdefghijklmnopqr"
+        },
+        "len_32": {
+          "value": "abcdefghijklmnopqrstuvwxyzABCDEF"
+        },
+        "unicode": {
+          "value": "pässwörd-ключ"
+        },
+        "spaces": {
+          "value": "padded"
+        }
+      }
+    }
+  ],
+  "duplicate_names": [
+    {
+      "object": "dup",
+      "fields": {
+        "value": {
+          "value": "first record"
+        }
+      }
+    },
+    {
+      "object": "dup",
+      "fields": {
+        "value": {
+          "value": "second record"
+        }
+      }
+    }
+  ],
+  "extra_keys": [
+    {
+      "object": "extra",
+      "fields": {
+        "value": {
+          "value": "has a meta key"
+        }
+      }
+    }
+  ],
+  "base64_non_utf8": [
+    {
+      "object": "binary",
+      "fields": {
+        "blob": {
+          "exception": "UnicodeDecodeError"
+        }
+      }
+    }
+  ],
+  "aes_short": [
+    {
+      "object": "short",
+      "fields": {
+        "a": {
+          "value": "a"
+        },
+        "bc": {
+          "value": "bc"
+        },
+        "def": {
+          "value": ""
+        }
+      }
+    }
+  ],
+  "non_str_key": [
+    {
+      "object": "intkey",
+      "fields": {
+        "1": {
+          "value": "integer keyed value"
+        }
+      }
+    }
+  ]
+}

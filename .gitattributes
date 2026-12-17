@@ -5,3 +5,6 @@
 *.md text eol=lf
 *.py text eol=lf
 *.txt text eol=lf
+
+# Denote all files that are truly binary and should not be modified.
+*.store binary

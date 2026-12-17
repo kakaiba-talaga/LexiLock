@@ -1,4 +1,7 @@
 *
+
 !.gitignore
 !*.py
 !README.md
+!fixtures/
+!fixtures/**
